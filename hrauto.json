@@ -1,0 +1,624 @@
+
+{
+    "nodes": [
+      {
+        "parameters": {
+          "pollTimes": {
+            "item": [
+              {
+                "mode": "everyMinute"
+              }
+            ]
+          },
+          "simple": false,
+          "filters": {},
+          "options": {
+            "downloadAttachments": true
+          }
+        },
+        "type": "n8n-nodes-base.gmailTrigger",
+        "typeVersion": 1.2,
+        "position": [
+          -280,
+          -60
+        ],
+        "id": "d4026769-9d9a-4791-aecd-ab32d783e1b2",
+        "name": "Gmail Trigger",
+        "credentials": {
+          "gmailOAuth2": {
+            "id": "zbMya79dlKgpin06",
+            "name": "Gmail account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "inputText": "={{ $json.text }}",
+          "categories": {
+            "categories": [
+              {
+                "category": "Apply",
+                "description": "Contains a job application from a candidate looking for a job application at oour organization."
+              },
+              {
+                "category": "Doesn't Apply ",
+                "description": "Candidate is not applying for job"
+              }
+            ]
+          },
+          "options": {
+            "systemPromptTemplate": "Please classify the text provided by the user into one of the following categories: {categories}, and use the provided formatting instructions below. Don't explain, and only output the json."
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.textClassifier",
+        "typeVersion": 1.1,
+        "position": [
+          0,
+          -60
+        ],
+        "id": "0472e2b3-2ef0-463b-a8d7-d22819ead4b6",
+        "name": "Text Classifier"
+      },
+      {
+        "parameters": {
+          "model": {
+            "__rl": true,
+            "value": "o4-mini",
+            "mode": "list",
+            "cachedResultName": "o4-mini"
+          },
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+        "typeVersion": 1.2,
+        "position": [
+          80,
+          160
+        ],
+        "id": "15238255-0934-468d-8afd-62e285a25873",
+        "name": "OpenAI Chat Model",
+        "credentials": {
+          "openAiApi": {
+            "id": "yb4ZPDVjNZpNJKtI",
+            "name": "OpenAi account 2"
+          }
+        }
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.noOp",
+        "typeVersion": 1,
+        "position": [
+          360,
+          40
+        ],
+        "id": "2abdb1ad-be0b-46df-957f-a390552347b1",
+        "name": "No Operation, do nothing"
+      },
+      {
+        "parameters": {
+          "rules": {
+            "values": [
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "attachment_0",
+                      "rightValue": "Ex",
+                      "operator": {
+                        "type": "string",
+                        "operation": "exists",
+                        "singleValue": true
+                      },
+                      "id": "8be78764-ac0a-4a7a-a28c-1fcdaed2fda3"
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "id": "6fd3a788-519c-4a2c-bd63-7dd11d1133d0",
+                      "leftValue": "attachment_0",
+                      "rightValue": "",
+                      "operator": {
+                        "type": "string",
+                        "operation": "exists",
+                        "singleValue": true
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              }
+            ]
+          },
+          "options": {
+            "allMatchingOutputs": true
+          }
+        },
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.2,
+        "position": [
+          360,
+          -160
+        ],
+        "id": "f451f341-ae6d-4a9d-b598-e21215a1213a",
+        "name": "Switch"
+      },
+      {
+        "parameters": {
+          "operation": "pdf",
+          "binaryPropertyName": "attachment_0",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.extractFromFile",
+        "typeVersion": 1,
+        "position": [
+          720,
+          -60
+        ],
+        "id": "602f7297-1f60-4503-a420-fb47c4ce98fa",
+        "name": "Extract from File"
+      },
+      {
+        "parameters": {
+          "inputDataFieldName": "attachment_0",
+          "driveId": {
+            "__rl": true,
+            "mode": "list",
+            "value": "My Drive"
+          },
+          "folderId": {
+            "__rl": true,
+            "value": "10oNRlDzz-uZ-zq1AFl9yp3mU1XG6Evvd",
+            "mode": "list",
+            "cachedResultName": "CV",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/10oNRlDzz-uZ-zq1AFl9yp3mU1XG6Evvd"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleDrive",
+        "typeVersion": 3,
+        "position": [
+          580,
+          -260
+        ],
+        "id": "02238949-ad48-4762-a673-c444e8004e09",
+        "name": "Upload file",
+        "credentials": {
+          "googleDriveOAuth2Api": {
+            "id": "mM0I5qcRIhDr5L6h",
+            "name": "Google Drive account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "operation": "share",
+          "fileId": {
+            "__rl": true,
+            "value": "={{ $json.id }}",
+            "mode": "id"
+          },
+          "permissionsUi": {
+            "permissionsValues": {
+              "role": "reader",
+              "type": "anyone"
+            }
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleDrive",
+        "typeVersion": 3,
+        "position": [
+          800,
+          -260
+        ],
+        "id": "6563b28c-81b9-47f9-9eef-20b73de62b6c",
+        "name": "Share file",
+        "credentials": {
+          "googleDriveOAuth2Api": {
+            "id": "mM0I5qcRIhDr5L6h",
+            "name": "Google Drive account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "mode": "combine",
+          "combineBy": "combineAll",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3.2,
+        "position": [
+          1020,
+          -160
+        ],
+        "id": "94ff24e3-7ff8-423c-b9b3-e050ffa2b418",
+        "name": "Merge"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=Analyze the current information from the received candidate and score between 0 to 10 the said candidate, 0 meaning not a good fit for the position, 10 being outstanding for the job.\n\nJob Description: Sales Assistant \nAbout Us\nAt Revlient LLP, we don't do boring B2B marketing. We've redefined what lead generation means with B-Skool — the no-BS, all-results system that's helped 1,500+ members generate over 17,000 sales. From DFY outreach systems to expert coaching and plug-and-play templates, we're all about helping people close deals faster.\n\nForget lectures and outdated playbooks — we move fast, test faster, and build lead machines that never stop.\n\nRole Overview\nWe're looking for a Sales Development Representative (SDR) who's hungry to learn, focused on outcomes, and ready to drive pipeline growth. You'll lead with research, outreach, and qualification to keep discovery calls flowing and calendars full.\n\nThis role is about momentum and execution — not checking boxes.\n\nWhat You'll Be Doing\n\nResearch and identify eligible patients using medical databases, referral networks, and clinical screening protocols\nConduct personalized patient outreach via phone, secure messaging, and in-person consultations\nSchedule patient evaluations and consultations with principal investigators and clinical staff\nMaintain detailed patient records and study enrollment tracking per protocol requirements\n\nWhat You Bring\n\n1+ year of clinical research or patient care experience (clinical trials, medical research, or healthcare setting preferred)\nStrong patient communication and medical interviewing skills\nComfortable with medical terminology and clinical assessment protocols\nSolid understanding of patient psychology and healthcare decision-making processes\nMedical degree optional — clinical experience and patient interaction skills matter more than credentials\n\nKey Medical Focus:\n\nPatient recruitment and retention expertise\nClinical protocol adherence and regulatory compliance\nMedical history assessment and eligibility screening\nHealthcare privacy and patient confidentiality protocols\n\nWhat We Offer\n- Base salary: $100K-$150K plus commission\n- Professional development budget\n- Remote-first setup with flexible work hours\n- Direct access to founder Manthan and a sharp, growth-minded team\n\nSee the extracted PDF information:{{ $json.text }}\n\nProvide some key insight on why this candidate is a good fit for the position as well",
+          "hasOutputParser": true,
+          "options": {
+            "systemMessage": "You are a helpful HR assistant. Your goal is to analyse CV of the candidate and see if the candidate is a good fit or not for the position"
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 2,
+        "position": [
+          1240,
+          -160
+        ],
+        "id": "625d1f8a-7552-43c6-8ee5-cb7c8c7cafa9",
+        "name": "AI Agent"
+      },
+      {
+        "parameters": {
+          "model": {
+            "__rl": true,
+            "value": "gpt-4o-mini",
+            "mode": "list",
+            "cachedResultName": "gpt-4o-mini"
+          },
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+        "typeVersion": 1.2,
+        "position": [
+          1240,
+          60
+        ],
+        "id": "02e68def-85df-496e-89cf-1ee62b3b8873",
+        "name": "OpenAI Chat Model1",
+        "credentials": {
+          "openAiApi": {
+            "id": "yb4ZPDVjNZpNJKtI",
+            "name": "OpenAi account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "operation": "append",
+          "documentId": {
+            "__rl": true,
+            "value": "1LUECoLmoQ7m1hCQj0HM-9z66iE9W2wkdeIXwUWId7SQ",
+            "mode": "list",
+            "cachedResultName": "HR Automation",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LUECoLmoQ7m1hCQj0HM-9z66iE9W2wkdeIXwUWId7SQ/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "gid=0",
+            "mode": "list",
+            "cachedResultName": "Sheet1",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LUECoLmoQ7m1hCQj0HM-9z66iE9W2wkdeIXwUWId7SQ/edit#gid=0"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "First Name": "={{ $json.output.candidate.first_name }}",
+              "Last Name": "={{ $json.output.candidate.last_name }}",
+              "Email": "={{ $json.output.candidate.email }}",
+              "Email Content": "={{ $('Gmail Trigger').item.json.text }}",
+              "CV": "={{ $('Upload file').item.json.webViewLink }}",
+              "Summary": "=CANDIDATE SUMMARY:\n\n📋 Personal Details\nName: {{ $json.output.candidate.first_name }} {{ $json.output.candidate.last_name }}\nExperience: {{ $json.output.summary.years_experience }} years\nCurrent Role: {{ $json.output.summary.current_role }}\n\n🏆 Key Achievements\n{{ $json.output.summary.key_achievements.join(' • ') }}\n\n💻 Technical Skills\n{{ $json.output.summary.technical_skills.join(' | ') }}\n\n📊 Overall Score: {{ $json.output.fit_score.overall }}/10",
+              "Scoring": "=📊 CANDIDATE SCORING:\n🎯 Overall Score: {{ $json.output.fit_score.overall }}/10\n📈 Detailed Breakdown:\n\nExperience: {{ $json.output.fit_score.breakdown.experience }}/10\nTechnical Skills: {{ $json.output.fit_score.breakdown.technical_skills }}/10\nAchievements: {{ $json.output.fit_score.breakdown.achievements }}/10\nEducation: {{ $json.output.fit_score.breakdown.education }}/10\n\n💡 Recommendation:\n{{ $json.output.reasoning }}",
+              "Quick Read": "=📋 CANDIDATE SUMMARY\n👤 {{ $json.output.candidate.first_name }} {{ $json.output.candidate.last_name }}\n🏆 TOP ACHIEVEMENTS:\n1️⃣ {{ $json.output.summary.key_achievements[0] }}\n2️⃣ {{ $json.output.summary.key_achievements[1] }}\n3️⃣ {{ $json.output.summary.key_achievements[2] }}\n💻 TECHNICAL SKILLS:\n{{ $json.output.summary.technical_skills.join(' • ') }}\n🤔 EVALUATION REASONING:\n{{ $json.output.reasoning }}\n"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "First Name",
+                "displayName": "First Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Last Name",
+                "displayName": "Last Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Email",
+                "displayName": "Email",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Email Content",
+                "displayName": "Email Content",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Summary",
+                "displayName": "Summary",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "CV",
+                "displayName": "CV",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Scoring",
+                "displayName": "Scoring",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Quick Read",
+                "displayName": "Quick Read",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.6,
+        "position": [
+          1640,
+          -160
+        ],
+        "id": "204aa164-c0eb-49b1-b2a4-fc509b249f41",
+        "name": "Append row in sheet",
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "DxY6eoMjiV4tEKYh",
+            "name": "Google Sheets account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsonSchemaExample": "{\n  \"candidate\": {\n    \"first_name\": \"string\",\n    \"last_name\": \"string\", \n    \"email\": \"string\",\n    \"location\": \"string\",\n    \"phone\": \"string\"\n  },\n  \"summary\": {\n    \"years_experience\": \"number\",\n    \"current_role\": \"string\",\n    \"key_achievements\": [\"string\"],\n    \"technical_skills\": [\"string\"]\n  },\n  \"fit_score\": {\n    \"overall\": \"number\",\n    \"breakdown\": {\n      \"experience\": \"number\",\n      \"technical_skills\": \"number\", \n      \"achievements\": \"number\",\n      \"education\": \"number\"\n    }\n  },\n  \"reasoning\": [\"string\"]\n}"
+        },
+        "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+        "typeVersion": 1.3,
+        "position": [
+          1400,
+          60
+        ],
+        "id": "a01c7ac6-11c0-40a2-9cd2-9662aa729e14",
+        "name": "Structured Output Parser1"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "d3a3f8d6-1c44-4289-bd99-c8d87f8c2114",
+                "leftValue": "",
+                "rightValue": "",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals",
+                  "name": "filter.operator.equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          1900,
+          -160
+        ],
+        "id": "d0afc3b5-c272-44a9-a8e7-405eb561afae",
+        "name": "If"
+      }
+    ],
+    "connections": {
+      "Gmail Trigger": {
+        "main": [
+          [
+            {
+              "node": "Text Classifier",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Text Classifier": {
+        "main": [
+          [
+            {
+              "node": "Switch",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "No Operation, do nothing",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "OpenAI Chat Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Text Classifier",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Switch": {
+        "main": [
+          [
+            {
+              "node": "Upload file",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Extract from File",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Extract from File": {
+        "main": [
+          [
+            {
+              "node": "Merge",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Upload file": {
+        "main": [
+          [
+            {
+              "node": "Share file",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Share file": {
+        "main": [
+          [
+            {
+              "node": "Merge",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Merge": {
+        "main": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent": {
+        "main": [
+          [
+            {
+              "node": "Append row in sheet",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "OpenAI Chat Model1": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Append row in sheet": {
+        "main": [
+          [
+            {
+              "node": "If",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Structured Output Parser1": {
+        "ai_outputParser": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_outputParser",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "pinData": {},
+    "meta": {
+      "templateCredsSetupCompleted": true,
+      "instanceId": "fdcbcc7e5b4db2a5de60a79cef185eadb285a8bb2acfd55cb06398ca9127b4b7"
+    }
+  }
